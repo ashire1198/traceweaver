@@ -31,8 +31,8 @@ def upgrade() -> None:
     op.create_table(
         "spans",
         sa.Column("project_id", sa.Uuid(), nullable=False),
-        sa.Column("span_id", sa.String(length=16), nullable=False),
         sa.Column("trace_id", sa.String(length=32), nullable=False),
+        sa.Column("span_id", sa.String(length=16), nullable=False),
         sa.Column("parent_span_id", sa.String(length=16), nullable=True),
         sa.Column("service_name", sa.String(length=255), nullable=False, server_default="unknown"),
         sa.Column("name", sa.String(length=1024), nullable=False),
@@ -48,7 +48,7 @@ def upgrade() -> None:
             ["traces.project_id", "traces.trace_id"],
             ondelete="CASCADE",
         ),
-        sa.PrimaryKeyConstraint("project_id", "span_id"),
+        sa.PrimaryKeyConstraint("project_id", "trace_id", "span_id"),
     )
     op.create_index("ix_spans_trace_id", "spans", ["trace_id"])
 

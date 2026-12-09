@@ -53,8 +53,8 @@ class Span(Base):
     )
 
     project_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    trace_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     span_id: Mapped[str] = mapped_column(String(16), primary_key=True)
-    trace_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     parent_span_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
     service_name: Mapped[str] = mapped_column(String(255), nullable=False, default="unknown")
     name: Mapped[str] = mapped_column(String(1024), nullable=False)

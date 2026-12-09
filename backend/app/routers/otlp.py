@@ -94,8 +94,8 @@ async def ingest_traces(request: Request, db: Session = Depends(get_db)) -> Resp
                 )
                 span_values = {
                     "project_id": project_id,
-                    "span_id": span_id,
                     "trace_id": trace_id,
+                    "span_id": span_id,
                     "parent_span_id": otel_span.parent_span_id.hex() if any(otel_span.parent_span_id) else None,
                     "service_name": service_name,
                     "name": otel_span.name[:1024] or "(unnamed)",
@@ -110,10 +110,11 @@ async def ingest_traces(request: Request, db: Session = Depends(get_db)) -> Resp
                 span_stmt = insert(Span).values(**span_values)
                 db.execute(
                     span_stmt.on_conflict_do_update(
-                        index_elements=[Span.project_id, Span.span_id],
+                        index_elements=[Span.project_id, Span.trace_id, Span.span_id],
                         set_={
                             key: getattr(span_stmt.excluded, key)
-                            for key in span_values if key not in {"project_id", "span_id"}
+                            for key in span_values
+                            if key not in {"project_id", "trace_id", "span_id"}
                         },
                     )
                 )
