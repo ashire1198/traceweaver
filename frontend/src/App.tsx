@@ -6,7 +6,7 @@ type Trace = { trace_id: string; start_time: string; end_time: string; duration_
 type Span = { span_id: string; parent_span_id: string | null; service_name: string; name: string; kind: number; start_time: string; end_time: string; duration_ms: number; status_code: number; attributes: Record<string, unknown> };
 type Project = { id: string; name: string };
 const shortId = (id: string) => id.slice(0, 8);
-const time = (value: string) => new Date(value).toLocaleTimeString([], { hour12: false, minute: false, second: true, fractionalSecondDigits: 3 });
+const time = (value: string) => new Date(value).toLocaleTimeString([], { hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit", fractionalSecondDigits: 3 });
 const duration = (ms: number) => ms < 1 ? `${(ms * 1000).toFixed(0)} µs` : ms < 1000 ? `${ms.toFixed(1)} ms` : `${(ms / 1000).toFixed(2)} s`;
 
 export default function App() {
