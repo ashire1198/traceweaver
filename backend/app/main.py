@@ -1,15 +1,17 @@
 from fastapi import FastAPI
 
-from app.routers import health, otlp
+from app.routers import health, otlp, projects, traces
 
 app = FastAPI(
     title="TraceWeaver API",
     description="Distributed event intelligence and trace investigation API.",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 app.include_router(health.router)
+app.include_router(projects.router)
 app.include_router(otlp.router)
+app.include_router(traces.router)
 
 
 @app.get("/", tags=["meta"])
