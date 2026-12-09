@@ -13,6 +13,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: traceweaver_test
+          POSTGRES_USER: traceweaver
+          POSTGRES_PASSWORD: traceweaver-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U traceweaver -d traceweaver_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://traceweaver:traceweaver-test@localhost:5432/traceweaver_test
     defaults:
       run:
         working-directory: backend
@@ -24,5 +40,6 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
+      - run: alembic upgrade head
       - run: ruff check app tests migrations
       - run: pytest
