@@ -14,7 +14,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
   redis:
     image: redis:7-alpine
     ports:
@@ -24,22 +23,48 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
   api:
-    build:
-      context: ./backend
-    env_file:
-      - .env
+    build: { context: ./backend }
+    env_file: [.env]
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://traceweaver:traceweaver-local@postgres:5432/traceweaver}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-    ports:
-      - "8000:8000"
+    ports: ["8000:8000"]
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  frontend:
+    build:
+      context: ./frontend
+      args: { VITE_API_URL: http://localhost:8000 }
+    ports: ["3000:80"]
+    depends_on: [api]
+  demo-inventory:
+    profiles: ["demo"]
+    build: { context: ./examples/demo-service, dockerfile: Dockerfile.inventory }
+    environment:
+      OTEL_SERVICE_NAME: inventory
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://api:8000/v1/traces
+      OTEL_EXPORTER_OTLP_HEADERS: X-Project-ID=${TRACEWEAVER_PROJECT_ID:-}
+    ports: ["8081:8081"]
+    depends_on: [api]
+  demo-checkout:
+    profiles: ["demo"]
+    build: { context: ./examples/demo-service, dockerfile: Dockerfile }
+    environment:
+      INVENTORY_URL: http://demo-inventory:8081
+      OTEL_SERVICE_NAME: checkout
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://api:8000/v1/traces
+      OTEL_EXPORTER_OTLP_HEADERS: X-Project-ID=${TRACEWEAVER_PROJECT_ID:-}
+    ports: ["8088:8080"]
+    depends_on: [api, demo-inventory]
 volumes:
   postgres_data:
